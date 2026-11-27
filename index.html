@@ -483,10 +483,27 @@ if (typeof document !== "undefined") (function () {
     const existing = {};
     (await paged(s, "/v1/routines", "routines")).forEach(r => { if (r.folder_id === folder.id) existing[r.title] = r.id; });
     for (const r of plan) {
+      await new Promise(res => setTimeout(res, 300));
       if (existing[r.title]) { await hevy(s, "PUT", `/v1/routines/${existing[r.title]}`, toPayload(r, ids)); log("Updated  " + r.title); }
       else { await hevy(s, "POST", "/v1/routines", toPayload(r, ids, folder.id)); log("Created  " + r.title); }
     }
-    log(`\nDone — ${plan.length} routines in the "${s.folder}" folder. Open Hevy → Workout to start.`, "ok");
+    // Verify: re-read the folder and re-send any routine whose exercises didn't save.
+    const setCount = r => (r.exercises || []).reduce((n, e) => n + (e.sets || []).length, 0);
+    let bad = [];
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      log(attempt === 1 ? "Checking every routine saved correctly…" : `Re-checking (attempt ${attempt})…`);
+      const saved = {};
+      (await paged(s, "/v1/routines", "routines")).forEach(r => { if (r.folder_id === folder.id) saved[r.title] = r; });
+      bad = plan.filter(r => !saved[r.title] || (saved[r.title].exercises || []).length !== r.exercises.length || setCount(saved[r.title]) !== setCount(r));
+      if (!bad.length) break;
+      for (const r of bad) {
+        await new Promise(res => setTimeout(res, 800));
+        if (saved[r.title]) { await hevy(s, "PUT", `/v1/routines/${saved[r.title].id}`, toPayload(r, ids)); log("Repaired " + r.title, "warn"); }
+        else { await hevy(s, "POST", "/v1/routines", toPayload(r, ids, folder.id)); log("Re-sent  " + r.title, "warn"); }
+      }
+    }
+    if (bad.length) { log("These still didn't save fully. Tap Send to Hevy again:", "bad"); bad.forEach(r => log("  • " + r.title, "bad")); return; }
+    log(`\nDone — all ${plan.length} routines verified in the "${s.folder}" folder. Open Hevy → Workout to start.`, "ok");
   });
 
   $("btnCheck").onclick = () => run($("btnCheck"), async () => {
