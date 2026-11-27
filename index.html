@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5/3/1">
+<meta name="theme-color" content="#111418">
+<title>5/3/1 → Hevy</title>
+<style>
+  :root{--bg:#111418;--card:#1a1f26;--line:#2a313b;--text:#e8ecf1;--dim:#8b96a5;--acc:#3d8bfd;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--r:12px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  h1{font-size:24px;margin:8px 0 2px}
+  .sub{color:var(--dim);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+  .card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);font-size:12px;font-weight:700}
+  label{display:block;color:var(--dim);font-size:13px;margin:8px 0 4px}
+  input,select{width:100%;background:#0d1015;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+  input[type=checkbox]{width:auto;transform:scale(1.2);margin-right:8px}
+  .row{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  .row3{display:grid;gap:8px;grid-template-columns:1.2fr 1fr 1fr}
+  .lift{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+  .lift b{font-weight:600}
+  button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;width:100%;margin-top:10px}
+  button.sec{background:#26303c}
+  button.small{width:auto;padding:7px 10px;font-size:13px;margin:0}
+  button.x{background:transparent;color:var(--bad);width:auto;padding:4px 8px;margin:0;font-size:18px}
+  button:disabled{opacity:.5}
+  .day{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+  .dayhead{display:grid;grid-template-columns:80px 1fr 1fr auto;gap:6px;align-items:center}
+  .acc{display:grid;grid-template-columns:1fr 54px 54px auto;gap:6px;margin-top:6px;align-items:center}
+  .acc input{padding:8px}
+  .hint{color:var(--dim);font-size:13px;margin:6px 0 0}
+  details summary{cursor:pointer;color:var(--acc);margin-top:10px}
+  #log{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:#0d1015;border-radius:8px;padding:10px;max-height:360px;overflow:auto;display:none}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  td{padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+  .wk{font-weight:700;margin-top:14px}
+  .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#26303c;margin:1px}
+  .pill.f{background:#5a2a1a}.pill.w{background:#1f2f22}
+  .wkd{border:1px solid var(--line);border-radius:10px;margin-top:10px;padding:0 10px}
+  .wkd>summary{color:var(--text);font-weight:700;padding:10px 0;margin:0}
+  .rt{border-top:1px solid var(--line);padding:8px 0}
+  .rt h3{font-size:14px;margin:4px 0 6px}
+  .exn{font-size:13px;color:var(--dim);margin:8px 0 4px}
+  .setrow{display:grid;grid-template-columns:28px 1fr 14px 1fr 30px;gap:6px;align-items:center;margin:3px 0}
+  .setrow input{padding:6px 8px;font-size:16px}
+  .tag{font-size:11px;text-align:center;border-radius:5px;padding:2px 0;background:#26303c}
+  .tag.f{background:#5a2a1a}.tag.w{background:#1f2f22}
+  .edited{border-color:var(--warn)!important}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>5/3/1 → Hevy</h1>
+  <p class="sub">Builds Jim Wendler's 5/3/1 as Hevy routines with every weight filled in. Everything is saved on this device only.</p>
+
+  <section class="card">
+    <h2><span class="n">1</span>Connect Hevy</h2>
+    <label for="apiKey">Hevy API key (needs Hevy Pro)</label>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="Paste your key">
+    <p class="hint">Get it at <a href="https://hevy.com/settings?developer" target="_blank" rel="noopener">hevy.com/settings?developer</a>. Your key goes straight from this page to Hevy and is never sent anywhere else.</p>
+    <label><input id="remember" type="checkbox">Remember key on this device</label>
+    <button id="btnLoad" class="sec">Connect &amp; load my exercises</button>
+    <p id="exStatus" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Your maxes</h2>
+    <div class="row">
+      <div><label for="units">Units</label><select id="units"><option value="lb">lb</option><option value="kg">kg</option></select></div>
+      <div><label for="cycle">Cycle #</label><input id="cycle" type="number" min="1"></div>
+    </div>
+    <div class="lift" style="margin-top:10px;color:var(--dim);font-size:13px"><span></span><span>1RM</span><span>Training max</span></div>
+    <div id="lifts"></div>
+    <button id="btnTm" class="sec">Set training maxes to 90% of 1RM</button>
+    <p class="hint">5/3/1 percentages are based on the training max (TM). Lifts you don't use can stay blank.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Your schedule</h2>
+    <p class="hint" style="margin-top:0"><b>Main</b> = 5/3/1 sets with an AMRAP last set. <b>Volume</b> = a lighter second day for the same lift (5×10).</p>
+    <div id="days"></div>
+    <button id="btnAddDay" class="sec">+ Add training day</button>
+    <details>
+      <summary>More options</summary>
+      <label><input id="warmups" type="checkbox">Add warm-up sets (40/50/60%)</label>
+      <label for="supp">Back-off sets on main days</label>
+      <select id="supp"><option value="fsl">First Set Last: 5×5</option><option value="bbb">Boring But Big: 5×10 @ 50%</option><option value="none">None</option></select>
+      <label for="folder">Hevy folder name</label><input id="folder">
+      <div class="row3">
+        <div><label for="restMain">Rest main (s)</label><input id="restMain" type="number"></div>
+        <div><label for="restSupp">Back-off</label><input id="restSupp" type="number"></div>
+        <div><label for="restAcc">Accessory</label><input id="restAcc" type="number"></div>
+      </div>
+      <p class="hint">Hevy exercise used for each main lift:</p>
+      <div id="liftNames"></div>
+      <label for="proxy">API proxy URL (leave blank unless told to)</label><input id="proxy" placeholder="https://…workers.dev">
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Review &amp; send</h2>
+    <button id="btnPreview" class="sec">Create preview</button>
+    <p class="hint" id="draftNote">Nothing goes to Hevy until you tap Send. You can change any weight or rep, or add and remove sets, in the preview.</p>
+    <div id="preview"></div>
+    <button id="btnBuild" disabled>Send to Hevy</button>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>End of cycle</h2>
+    <p class="hint" style="margin-top:0">After week 4, this reads the AMRAP sets (marked F) you logged in Hevy. If you hit the minimum reps, the TM goes up (+5 lb upper / +10 lb lower). Otherwise it stays the same.</p>
+    <button id="btnCheck" class="sec">Check my AMRAPs</button>
+    <button id="btnApply" disabled>Apply &amp; start next cycle</button>
+  </section>
+
+  <div id="log"></div>
+  <datalist id="exlist"></datalist>
+</main>
+
+<script>
+/* ============================ program logic (no DOM) ============================ */
+const LIFT_LABEL = {bench:"Bench", squat:"Squat", deadlift:"Deadlift", press:"Press"};
+const LIFTS = Object.keys(LIFT_LABEL);
+const WAVES = {1:[[65,5],[75,5],[85,5]], 2:[[70,3],[80,3],[90,3]], 3:[[75,5],[85,3],[95,1]], 4:[[40,5],[50,5],[60,5]]};
+const WARMUP = [[40,5],[50,5],[60,3]];
+const VOL_PCT = {1:50, 2:55, 3:60};
+const WEEK_NAME = {1:"5s", 2:"3s", 3:"5/3/1", 4:"Deload"};
+const LB_TO_KG = 0.45359237;
+const BENCH_ACC = [["Incline Bench Press (Barbell)",3,10],["Chest Fly (Dumbbell)",3,12],["Triceps Pushdown",3,12]];
+const LEG_ACC = [["Leg Extension (Machine)",3,12],["Seated Leg Curl (Machine)",3,12],["Standing Calf Raise (Machine)",4,15]];
+const acc = l => l.map(([name,sets,reps]) => ({name,sets,reps}));
+
+const DEFAULTS = {
+  apiKey:"", remember:false, proxy:"", units:"lb", cycle:1, folder:"5/3/1",
+  warmups:true, supp:"fsl", rest:{main:180, supp:120, acc:90},
+  lifts:{
+    bench:{name:"Bench Press (Barbell)", orm:"", tm:""},
+    squat:{name:"Squat (Barbell)", orm:"", tm:""},
+    deadlift:{name:"Deadlift (Barbell)", orm:"", tm:""},
+    press:{name:"Overhead Press (Barbell)", orm:"", tm:""},
+  },
+  days:[
+    {day:"Mon", lift:"bench", kind:"main", acc:acc(BENCH_ACC)},
+    {day:"Wed", lift:"squat", kind:"main", acc:acc(LEG_ACC)},
+    {day:"Fri", lift:"bench", kind:"volume", acc:acc(BENCH_ACC)},
+    {day:"Sat", lift:"deadlift", kind:"main", acc:acc(LEG_ACC)},
+  ],
+};
+
+const step = u => u === "kg" ? 2.5 : 5;
+const rnd = (x, s) => Math.round(Math.floor(x / s + 0.5) * s * 100) / 100;
+const toKg = (w, u) => w == null ? null : (u === "kg" ? w : Math.round(w * LB_TO_KG * 1000) / 1000);
+const fromKg = (kg, u) => u === "kg" ? Math.round(kg * 10) / 10 : Math.round(kg / LB_TO_KG);
+const bump = (lift, u) => (lift === "bench" || lift === "press") ? (u === "kg" ? 2.5 : 5) : (u === "kg" ? 5 : 10);
+
+function setRows(rows, type, units) {
+  return rows.map(([w, r]) => ({type, weight_kg: toKg(w, units), reps: r, _w: w}));
+}
+
+function buildPlan(s) {
+  const errors = [], plan = [], u = s.units, st = step(u);
+  if (!s.days.length) errors.push("Add at least one training day.");
+  const used = [...new Set(s.days.map(d => d.lift))];
+  for (const l of used) if (!(Number(s.lifts[l].tm) > 0)) errors.push(`Set a training max for ${LIFT_LABEL[l]}.`);
+  if (errors.length) return {errors, plan};
+  const seen = {};
+  for (let w = 1; w <= 4; w++) {
+    for (const d of s.days) {
+      const tm = Number(s.lifts[d.lift].tm), W = p => rnd(tm * p / 100, st), ex = [];
+      const label = LIFT_LABEL[d.lift];
+      let title;
+      if (d.kind === "main") {
+        let sets = [];
+        if (w < 4 && s.warmups) sets = sets.concat(setRows(WARMUP.map(([p, r]) => [W(p), r]), "warmup", u));
+        WAVES[w].forEach(([p, r], i) => sets = sets.concat(setRows([[W(p), r]], (w < 4 && i === 2) ? "failure" : "normal", u)));
+        ex.push({lift:d.lift, name:s.lifts[d.lift].name, rest:s.rest.main, sets,
+          notes:`Cycle ${s.cycle} | Week ${w} (${WEEK_NAME[w]}) | TM ${tm} ${u} | ` +
+            (w < 4 ? "Last set (F) = AMRAP: as many clean reps as possible, stop 1-2 shy of failure." : "Deload: easy sets, no AMRAP.")});
+        if (w < 4 && s.supp !== "none") {
+          const fsl = s.supp === "fsl", p = fsl ? WAVES[w][0][0] : 50;
+          ex.push({lift:d.lift, name:s.lifts[d.lift].name, rest:s.rest.supp,
+            notes: fsl ? `First Set Last: 5x5 @ ${p}% of TM` : `Boring But Big: 5x10 @ 50% of TM`,
+            sets: setRows(Array(5).fill([W(p), fsl ? 5 : 10]), "normal", u)});
+        }
+        title = `W${w} ${d.day} - ${label} ${WEEK_NAME[w]}`;
+      } else {
+        const p = w < 4 ? VOL_PCT[w] : 50, n = w < 4 ? 5 : 3, r = w < 4 ? 10 : 5;
+        ex.push({lift:d.lift, name:s.lifts[d.lift].name, rest:s.rest.supp, sets:setRows(Array(n).fill([W(p), r]), "normal", u),
+          notes:`Cycle ${s.cycle} | Week ${w} | ${label} volume: ${n}x${r} @ ${p}% of TM (${tm} ${u})`});
+        title = `W${w} ${d.day} - ${label} Volume${w === 4 ? " Deload" : ""}`;
+      }
+      for (const a of d.acc) {
+        if (!a.name.trim()) continue;
+        const n = w === 4 ? Math.max(1, Math.ceil(a.sets / 2)) : Number(a.sets);
+        ex.push({name:a.name.trim(), rest:s.rest.acc, notes: w === 4 ? "Deload: light" : "",
+          sets: Array.from({length:n}, () => ({type:"normal", weight_kg:null, reps:Number(a.reps) || null, _w:null}))});
+      }
+      seen[title] = (seen[title] || 0) + 1;
+      if (seen[title] > 1) title += ` (${seen[title]})`;
+      plan.push({title, week:w, day:d, exercises:ex});
+    }
+  }
+  return {errors, plan};
+}
+
+function resolveIds(plan, templates) {
+  const byName = new Map(templates.map(t => [t.title.toLowerCase(), t.id]));
+  const missing = new Set(), ids = {};
+  for (const r of plan) for (const e of r.exercises) {
+    const id = byName.get(e.name.toLowerCase());
+    if (id) ids[e.name.toLowerCase()] = id; else missing.add(e.name);
+  }
+  return {ids, missing:[...missing]};
+}
+
+function toPayload(r, ids, folderId) {
+  const routine = {
+    title: r.title, notes: "Built with 5/3/1 → Hevy",
+    exercises: r.exercises.map(e => ({
+      exercise_template_id: ids[e.name.toLowerCase()], superset_id: null,
+      rest_seconds: Number(e.rest) || null, notes: e.notes || "",
+      sets: e.sets.map(({type, weight_kg, reps}) => ({type, weight_kg, reps})),
+    })),
+  };
+  if (folderId != null) routine.folder_id = folderId;
+  return {routine};
+}
+
+function evaluateCycle(s, workouts, routineTitles, templateIdByLift) {
+  const mainLifts = [...new Set(s.days.filter(d => d.kind === "main").map(d => d.lift))];
+  const liftById = {};
+  for (const l of mainLifts) if (templateIdByLift[l]) liftById[templateIdByLift[l]] = l;
+  const found = {}; mainLifts.forEach(l => found[l] = {});
+  for (const wk of workouts) {
+    const title = routineTitles[wk.routine_id];
+    const m = title && /^W([1-3]) /.exec(title);
+    if (!m) continue;
+    const week = Number(m[1]);
+    for (const ex of wk.exercises || []) {
+      const lift = liftById[ex.exercise_template_id];
+      if (!lift || found[lift][week]) continue;
+      const f = (ex.sets || []).find(x => x.type === "failure" && x.reps != null);
+      if (f) found[lift][week] = [fromKg(f.weight_kg || 0, s.units), f.reps];
+    }
+  }
+  return mainLifts.map(l => {
+    const lines = [], missed = [];
+    let anyFound = false;
+    for (let w = 1; w <= 3; w++) {
+      const need = WAVES[w][2][1];
+      if (found[l][w]) {
+        anyFound = true;
+        const [wt, reps] = found[l][w], e1 = Math.round(wt * (1 + reps / 30));
+        if (reps < need) missed.push(w);
+        lines.push({w, text:`W${w}: ${wt}×${reps} (need ${need}+) · e1RM ≈ ${e1}`, ok: reps >= need});
+      } else lines.push({w, text:`W${w}: not logged`, ok:null});
+    }
+    const tm = Number(s.lifts[l].tm);
+    const next = missed.length ? tm : tm + bump(l, s.units);
+    return {lift:l, lines, missed, anyFound, tm, next};
+  });
+}
+
+/* ============================ Hevy API ============================ */
+async function hevy(s, method, path, body) {
+  const base = (s.proxy || "https://api.hevyapp.com").replace(/\/+$/, "");
+  let res;
+  try {
+    res = await fetch(base + path, {method, headers:{"api-key": s.apiKey, "Content-Type":"application/json", "Accept":"application/json"},
+      body: body ? JSON.stringify(body) : undefined});
+  } catch (e) {
+    throw new Error("Couldn't reach Hevy from this browser (network or CORS). If this keeps happening, ask whoever shared this page for the proxy URL and paste it under More options.");
+  }
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Hevy ${method} ${path.split("?")[0]} → HTTP ${res.status}${res.status === 401 ? " (check your API key)" : ""}\n${text.slice(0, 300)}`);
+  return text ? JSON.parse(text) : {};
+}
+async function paged(s, path, key, size = 10, maxPages = 100) {
+  let out = [];
+  for (let p = 1; p <= maxPages; p++) {
+    const r = await hevy(s, "GET", `${path}${path.includes("?") ? "&" : "?"}page=${p}&pageSize=${size}`);
+    out = out.concat(r[key] || []);
+    if (p >= (r.page_count || 1)) break;
+  }
+  return out;
+}
+
+/* ============================ UI ============================ */
+if (typeof document !== "undefined") (function () {
+  const $ = id => document.getElementById(id);
+  const KEY = "hevy531.settings", TPL = "hevy531.templates";
+  let s, templates = [], pendingNext = null, draft = null, draftEdited = false;
+  const DRAFT = "hevy531.draft";
+  function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify({draft, draftEdited})); } catch {} }
+  function setDraft(p, edited) {
+    draft = p; draftEdited = !!edited; saveDraft();
+    $("btnBuild").disabled = !draft;
+    renderPreview();
+  }
+
+  function load() {
+    try { s = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { s = structuredClone(DEFAULTS); }
+    try { s.apiKey = s.remember ? (localStorage.getItem(KEY + ".key") || "") : (sessionStorage.getItem(KEY + ".key") || ""); } catch {}
+    try { templates = JSON.parse(localStorage.getItem(TPL) || "[]"); } catch { templates = []; }
+  }
+  function save() {
+    const copy = Object.assign({}, s); delete copy.apiKey;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(copy));
+      if (s.remember) { localStorage.setItem(KEY + ".key", s.apiKey); sessionStorage.removeItem(KEY + ".key"); }
+      else { sessionStorage.setItem(KEY + ".key", s.apiKey); localStorage.removeItem(KEY + ".key"); }
+    } catch {}
+  }
+
+  function log(msg, cls) {
+    const el = $("log"); el.style.display = "block";
+    const line = document.createElement("div"); line.textContent = msg; if (cls) line.className = cls;
+    el.appendChild(line); el.scrollTop = el.scrollHeight;
+    if (el.childElementCount === 1) el.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  const clearLog = () => { $("log").innerHTML = ""; };
+  const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+
+  function fillDatalist() {
+    const dl = $("exlist"); dl.innerHTML = "";
+    templates.forEach(t => dl.append(el("option", {value:t.title})));
+    $("exStatus").textContent = templates.length ? `${templates.length} exercises loaded from your Hevy account. Exercise boxes now autocomplete.` : "";
+  }
+
+  function renderLifts() {
+    const box = $("lifts"); box.innerHTML = "";
+    const names = $("liftNames"); names.innerHTML = "";
+    for (const l of LIFTS) {
+      const orm = el("input", {type:"number", inputMode:"decimal", value:s.lifts[l].orm, placeholder:"—"});
+      const tm = el("input", {type:"number", inputMode:"decimal", value:s.lifts[l].tm, placeholder:"—"});
+      orm.oninput = () => { s.lifts[l].orm = orm.value; save(); };
+      tm.oninput = () => { s.lifts[l].tm = tm.value; save(); };
+      box.append(el("div", {className:"lift"}, [el("b", {textContent:LIFT_LABEL[l]}), orm, tm]));
+      const n = el("input", {value:s.lifts[l].name}); n.setAttribute("list", "exlist");
+      n.oninput = () => { s.lifts[l].name = n.value; save(); };
+      names.append(el("label", {textContent:LIFT_LABEL[l]}), n);
+    }
+  }
+
+  function renderDays() {
+    const box = $("days"); box.innerHTML = "";
+    s.days.forEach((d, i) => {
+      const daySel = el("select"); ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(x => daySel.append(el("option", {value:x, textContent:x, selected:x === d.day})));
+      const liftSel = el("select"); LIFTS.forEach(x => liftSel.append(el("option", {value:x, textContent:LIFT_LABEL[x], selected:x === d.lift})));
+      const kindSel = el("select"); [["main","Main"],["volume","Volume"]].forEach(([v,t]) => kindSel.append(el("option", {value:v, textContent:t, selected:v === d.kind})));
+      daySel.onchange = () => { d.day = daySel.value; save(); };
+      liftSel.onchange = () => { d.lift = liftSel.value; save(); };
+      kindSel.onchange = () => { d.kind = kindSel.value; save(); };
+      const del = el("button", {className:"x", textContent:"×", title:"Remove day", onclick:() => { s.days.splice(i, 1); save(); renderDays(); }});
+      const card = el("div", {className:"day"}, [el("div", {className:"dayhead"}, [daySel, liftSel, kindSel, del])]);
+      card.append(el("div", {className:"acc", style:"color:var(--dim);font-size:12px"}, [el("span", {textContent:"Accessories"}), el("span", {textContent:"Sets"}), el("span", {textContent:"Reps"}), el("span")]));
+      d.acc.forEach((a, j) => {
+        const n = el("input", {value:a.name, placeholder:"Exercise name"}); n.setAttribute("list", "exlist");
+        const st = el("input", {type:"number", inputMode:"numeric", value:a.sets});
+        const rp = el("input", {type:"number", inputMode:"numeric", value:a.reps});
+        n.oninput = () => { a.name = n.value; save(); };
+        st.oninput = () => { a.sets = Number(st.value); save(); };
+        rp.oninput = () => { a.reps = Number(rp.value); save(); };
+        card.append(el("div", {className:"acc"}, [n, st, rp, el("button", {className:"x", textContent:"×", onclick:() => { d.acc.splice(j, 1); save(); renderDays(); }})]));
+      });
+      card.append(el("button", {className:"small sec", textContent:"+ accessory", style:"margin-top:8px", onclick:() => { d.acc.push({name:"", sets:3, reps:10}); save(); renderDays(); }}));
+      box.append(card);
+    });
+  }
+
+  function bindSimple() {
+    const map = [["apiKey","apiKey"],["proxy","proxy"],["units","units"],["cycle","cycle"],["folder","folder"],["supp","supp"]];
+    for (const [id, k] of map) { $(id).value = s[k]; $(id).oninput = $(id).onchange = () => { s[k] = id === "cycle" ? Number($(id).value) || 1 : $(id).value.trim(); save(); }; }
+    $("remember").checked = s.remember; $("remember").onchange = () => { s.remember = $("remember").checked; save(); };
+    $("warmups").checked = s.warmups; $("warmups").onchange = () => { s.warmups = $("warmups").checked; save(); };
+    for (const [id, k] of [["restMain","main"],["restSupp","supp"],["restAcc","acc"]]) {
+      $(id).value = s.rest[k]; $(id).oninput = () => { s.rest[k] = Number($(id).value) || 0; save(); };
+    }
+  }
+
+  function renderPreview() {
+    const box = $("preview"); box.innerHTML = "";
+    if (!draft) return;
+    const u = s.units, markEdited = inp => { inp.classList.add("edited"); draftEdited = true; saveDraft(); };
+    for (let w = 1; w <= 4; w++) {
+      const wk = el("details", {className:"wkd", open: w === 1}, [el("summary", {textContent:`Week ${w} — ${WEEK_NAME[w]}`})]);
+      draft.filter(r => r.week === w).forEach(r => {
+        const card = el("div", {className:"rt"}, [el("h3", {textContent:r.title.replace(/^W\d /, "")})]);
+        r.exercises.forEach(e => {
+          card.append(el("div", {className:"exn", textContent:e.name + (/^(First Set Last|Boring But Big)/.test(e.notes || "") ? " — back-off sets" : "")}));
+          const list = el("div"); card.append(list);
+          const draw = () => {
+            list.innerHTML = "";
+            e.sets.forEach((x, k) => {
+              const tag = el("span", {className:"tag" + (x.type === "failure" ? " f" : x.type === "warmup" ? " w" : ""),
+                textContent: x.type === "failure" ? "F" : x.type === "warmup" ? "W" : String(e.sets.filter((y, i) => i <= k && y.type === "normal").length)});
+              const wt = el("input", {type:"number", inputMode:"decimal", step:"any", value: x._w ?? "", placeholder: "prev"});
+              const rp = el("input", {type:"number", inputMode:"numeric", value: x.reps ?? ""});
+              wt.oninput = () => { x._w = wt.value === "" ? null : Number(wt.value); x.weight_kg = toKg(x._w, u); markEdited(wt); };
+              rp.oninput = () => { x.reps = rp.value === "" ? null : Number(rp.value); markEdited(rp); };
+              const del = el("button", {className:"x", textContent:"×", title:"Remove set", onclick:() => { e.sets.splice(k, 1); draftEdited = true; saveDraft(); draw(); }});
+              list.append(el("div", {className:"setrow"}, [tag, wt, el("span", {textContent:"×", style:"color:var(--dim)"}), rp, del]));
+            });
+            list.append(el("button", {className:"small sec", textContent:"+ set", style:"margin:2px 0 4px", onclick:() => {
+              const last = e.sets[e.sets.length - 1] || {type:"normal", _w:null, weight_kg:null, reps:10};
+              e.sets.push({type:"normal", _w:last._w, weight_kg:last.weight_kg, reps:last.reps}); draftEdited = true; saveDraft(); draw();
+            }}));
+          };
+          draw();
+        });
+        wk.append(card);
+      });
+      box.append(wk);
+    }
+    box.append(el("p", {className:"hint", textContent:`Weights in ${u}. A blank weight means Hevy shows what you lifted last time. F = AMRAP set, W = warm-up.`}));
+  }
+
+  async function ensureTemplates(force) {
+    if (templates.length && !force) return templates;
+    log("Loading your Hevy exercise list…");
+    templates = (await paged(s, "/v1/exercise_templates", "exercise_templates", 100)).map(t => ({id:t.id, title:t.title}));
+    try { localStorage.setItem(TPL, JSON.stringify(templates)); } catch {}
+    fillDatalist();
+    return templates;
+  }
+  const needKey = () => { if (!s.apiKey) { log("Paste your Hevy API key in step 1 first.", "bad"); return true; } return false; };
+
+  async function run(btn, fn) {
+    btn.disabled = true; clearLog();
+    try { await fn(); } catch (e) { log(e.message, "bad"); }
+    btn.disabled = false;
+  }
+
+  $("btnLoad").onclick = () => run($("btnLoad"), async () => {
+    if (needKey()) return;
+    const me = await hevy(s, "GET", "/v1/user/info").catch(() => null);
+    await ensureTemplates(true);
+    log(`Connected${me && me.data && me.data.name ? " as " + me.data.name : ""}. ${templates.length} exercises loaded.`, "ok");
+  });
+
+  $("btnTm").onclick = () => {
+    for (const l of LIFTS) { const o = Number(s.lifts[l].orm); if (o > 0) s.lifts[l].tm = rnd(o * 0.9, step(s.units)); }
+    save(); renderLifts();
+  };
+  $("btnAddDay").onclick = () => { s.days.push({day:"Thu", lift:"press", kind:"main", acc:[]}); save(); renderDays(); };
+  function makeDraft() {
+    clearLog();
+    if (draft && draftEdited && !confirm("Rebuild the preview from your settings? Your edits in the current preview will be lost.")) return false;
+    const {errors, plan} = buildPlan(s);
+    if (errors.length) { errors.forEach(e => log(e, "bad")); return false; }
+    plan.forEach(r => r.exercises.forEach(e => e.sets.forEach(x => { if (x.type === undefined) x.type = "normal"; })));
+    setDraft(JSON.parse(JSON.stringify(plan)), false);
+    $("preview").scrollIntoView({behavior:"smooth", block:"start"});
+    return true;
+  }
+  $("btnPreview").onclick = makeDraft;
+
+  $("btnBuild").onclick = () => run($("btnBuild"), async () => {
+    if (needKey()) return;
+    if (!draft) { log("Create the preview first.", "bad"); return; }
+    const empty = draft.flatMap(r => r.exercises.filter(e => !e.sets.length).map(e => `${r.title}: ${e.name}`));
+    if (empty.length) { log("These exercises have no sets. Add a set or remove the exercise in your settings:", "bad"); empty.forEach(x => log("  • " + x, "bad")); return; }
+    if (!confirm(`Send ${draft.length} routines to the "${s.folder}" folder in Hevy? Routines with the same names in that folder will be updated.`)) return;
+    const plan = draft;
+    let {ids, missing} = resolveIds(plan, await ensureTemplates(false));
+    if (missing.length) { ({ids, missing} = resolveIds(plan, await ensureTemplates(true))); }
+    if (missing.length) {
+      log("These exercise names aren't in your Hevy account. Pick them from the autocomplete list, then create the preview again:", "bad");
+      missing.forEach(m => log("  • " + m, "bad")); return;
+    }
+    const folders = await paged(s, "/v1/routine_folders", "routine_folders");
+    let folder = folders.find(f => f.title === s.folder);
+    if (!folder) {
+      const r = await hevy(s, "POST", "/v1/routine_folders", {routine_folder:{title:s.folder}});
+      folder = r.routine_folder || r; log(`Created folder "${s.folder}".`);
+    }
+    const existing = {};
+    (await paged(s, "/v1/routines", "routines")).forEach(r => { if (r.folder_id === folder.id) existing[r.title] = r.id; });
+    for (const r of plan) {
+      if (existing[r.title]) { await hevy(s, "PUT", `/v1/routines/${existing[r.title]}`, toPayload(r, ids)); log("Updated  " + r.title); }
+      else { await hevy(s, "POST", "/v1/routines", toPayload(r, ids, folder.id)); log("Created  " + r.title); }
+    }
+    log(`\nDone — ${plan.length} routines in the "${s.folder}" folder. Open Hevy → Workout to start.`, "ok");
+  });
+
+  $("btnCheck").onclick = () => run($("btnCheck"), async () => {
+    if (needKey()) return;
+    await ensureTemplates(false);
+    const byName = new Map(templates.map(t => [t.title.toLowerCase(), t.id]));
+    const idByLift = {}; LIFTS.forEach(l => idByLift[l] = byName.get((s.lifts[l].name || "").toLowerCase()));
+    const folders = await paged(s, "/v1/routine_folders", "routine_folders");
+    const folder = folders.find(f => f.title === s.folder);
+    if (!folder) { log(`No "${s.folder}" folder in Hevy yet. Build the program first.`, "bad"); return; }
+    const titles = {};
+    (await paged(s, "/v1/routines", "routines")).forEach(r => { if (r.folder_id === folder.id) titles[r.id] = r.title; });
+    log("Reading your recent workouts…");
+    const workouts = await paged(s, "/v1/workouts", "workouts", 10, 5);
+    const res = evaluateCycle(s, workouts, titles, idByLift);
+    pendingNext = {};
+    for (const r of res) {
+      log(`\n${LIFT_LABEL[r.lift].toUpperCase()}  (TM ${r.tm})`);
+      r.lines.forEach(x => log("  " + x.text, x.ok === true ? "ok" : x.ok === false ? "bad" : "warn"));
+      if (r.missed.length) log(`  → Missed the minimum reps: TM stays at ${r.next}`, "warn");
+      else log(`  → Next TM: ${r.next} (+${r.next - r.tm})${r.anyFound ? "" : "  — no AMRAPs found, standard bump"}`, "ok");
+      pendingNext[r.lift] = r.next;
+    }
+    $("btnApply").disabled = !res.length;
+  });
+
+  $("btnApply").onclick = () => {
+    if (!pendingNext) return;
+    for (const l in pendingNext) s.lifts[l].tm = pendingNext[l];
+    s.cycle = (Number(s.cycle) || 1) + 1; pendingNext = null; $("btnApply").disabled = true;
+    save(); renderLifts(); $("cycle").value = s.cycle;
+    draftEdited = false; makeDraft();
+    log(`Cycle ${s.cycle} is ready. Check the preview, then tap Send to Hevy.`, "ok");
+  };
+
+  load(); bindSimple(); renderLifts(); renderDays(); fillDatalist();
+  try { const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (d && d.draft) setDraft(d.draft, d.draftEdited); } catch {}
+})();
+</script>
+</body>
+</html>
